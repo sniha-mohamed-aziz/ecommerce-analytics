@@ -1,0 +1,87 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "refresh_interval": "1s"
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "order_id": { "type": "keyword" },
+      "customer_id": { "type": "keyword" },
+      "customer_unique_id": { "type": "keyword" },
+      "customer_state": { "type": "keyword" },
+      "customer_location": {
+        "properties": {
+          "zip_code_prefix": { "type": "keyword" },
+          "city": { "type": "keyword" },
+          "state": { "type": "keyword" },
+          "geo": { "type": "geo_point" }
+        }
+      },
+      "order_status": { "type": "keyword" },
+      "order_purchase_timestamp": { "type": "date" },
+      "order_approved_at": { "type": "date" },
+      "order_delivered_carrier_date": { "type": "date" },
+      "order_delivered_customer_date": { "type": "date" },
+      "order_estimated_delivery_date": { "type": "date" },
+      "products": {
+        "type": "nested",
+        "properties": {
+          "order_item_id": { "type": "integer" },
+          "product_id": { "type": "keyword" },
+          "product_category": { "type": "keyword" },
+          "product_category_portuguese": { "type": "keyword" },
+          "seller_id": { "type": "keyword" },
+          "price": { "type": "float" },
+          "freight_value": { "type": "float" },
+          "shipping_limit_date": { "type": "date" }
+        }
+      },
+      "sellers": {
+        "type": "nested",
+        "properties": {
+          "seller_id": { "type": "keyword" },
+          "seller_city": { "type": "keyword" },
+          "seller_state": { "type": "keyword" }
+        }
+      },
+      "payment_information": {
+        "type": "nested",
+        "properties": {
+          "payment_sequential": { "type": "integer" },
+          "payment_type": { "type": "keyword" },
+          "payment_installments": { "type": "integer" },
+          "payment_value": { "type": "float" }
+        }
+      },
+      "payment_methods": { "type": "keyword" },
+      "total_order_value": { "type": "float" },
+      "total_payment_value": { "type": "float" },
+      "total_freight_value": { "type": "float" },
+      "product_categories": { "type": "keyword" },
+      "product_ids": { "type": "keyword" },
+      "seller_ids": { "type": "keyword" },
+      "item_count": { "type": "integer" },
+      "review_information": {
+        "properties": {
+          "review_id": { "type": "keyword" },
+          "review_score": { "type": "integer" },
+          "review_comment_title": {
+            "type": "text",
+            "fields": { "keyword": { "type": "keyword", "ignore_above": 256 } }
+          },
+          "review_comment_message": { "type": "text" },
+          "review_creation_date": { "type": "date" },
+          "review_answer_timestamp": { "type": "date" }
+        }
+      },
+      "review_score": { "type": "integer" },
+      "delivery_delay_days": { "type": "integer" },
+      "shipping_days": { "type": "integer" },
+      "is_delivered": { "type": "boolean" },
+      "has_delivery_delay": { "type": "boolean" },
+      "search_text": { "type": "text" }
+    }
+  }
+}

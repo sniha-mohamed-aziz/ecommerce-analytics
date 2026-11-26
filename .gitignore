@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+dataset/raw/*.csv
+dataset/processed/*
+!dataset/processed/.gitkeep
+dataset/raw/.gitkeep
+logs/
+*.log
+.DS_Store
+docs/rapport_brief/Design sans titre.pdf

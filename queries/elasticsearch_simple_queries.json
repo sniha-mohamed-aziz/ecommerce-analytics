@@ -1,0 +1,107 @@
+[
+  {
+    "name": "1. Match all",
+    "description": "Récupérer les dernières commandes, tous statuts confondus.",
+    "body": {
+      "size": 3,
+      "query": { "match_all": {} },
+      "sort": [{ "order_purchase_timestamp": { "order": "desc" } }],
+      "_source": ["order_id", "order_status", "order_purchase_timestamp", "total_order_value"]
+    }
+  },
+  {
+    "name": "2. Term exact sur le statut",
+    "description": "Commandes livrées (keyword exact).",
+    "body": {
+      "size": 3,
+      "query": { "term": { "order_status": "delivered" } },
+      "_source": ["order_id", "order_status", "total_order_value"]
+    }
+  },
+  {
+    "name": "3. Match full-text",
+    "description": "Recherche textuelle dans search_text (catégories, ville, statut).",
+    "body": {
+      "size": 3,
+      "query": { "match": { "search_text": "furniture_decor" } },
+      "_source": ["order_id", "search_text", "product_categories"]
+    }
+  },
+  {
+    "name": "4. Range sur le montant",
+    "description": "Commandes d'une valeur supérieure ou égale à 500 BRL.",
+    "body": {
+      "size": 3,
+      "query": { "range": { "total_order_value": { "gte": 500 } } },
+      "sort": [{ "total_order_value": { "order": "desc" } }],
+      "_source": ["order_id", "total_order_value", "order_status"]
+    }
+  },
+  {
+    "name": "5. Exists",
+    "description": "Commandes possédant une note de review.",
+    "body": {
+      "size": 3,
+      "query": { "exists": { "field": "review_score" } },
+      "_source": ["order_id", "review_score", "review_information.review_comment_title"]
+    }
+  },
+  {
+    "name": "6. Bool must / must_not / should",
+    "description": "Livrées, sans note égale à 1, avec un bonus si la catégorie furniture_decor est présente.",
+    "body": {
+      "size": 3,
+      "query": {
+        "bool": {
+          "must": [{ "term": { "order_status": "delivered" } }],
+          "must_not": [{ "term": { "review_score": 1 } }],
+          "should": [{ "term": { "product_categories": "furniture_decor" } }],
+          "minimum_should_match": 0
+        }
+      },
+      "_source": ["order_id", "order_status", "review_score", "product_categories"]
+    }
+  },
+  {
+    "name": "7. Filtrage par date",
+    "description": "Commandes achetées à partir de janvier 2018.",
+    "body": {
+      "size": 3,
+      "query": { "range": { "order_purchase_timestamp": { "gte": "2018-01-01", "lt": "2019-01-01" } } },
+      "sort": [{ "order_purchase_timestamp": { "order": "asc" } }],
+      "_source": ["order_id", "order_purchase_timestamp", "total_order_value"]
+    }
+  },
+  {
+    "name": "8. Filtrage par statut annulé",
+    "description": "Commandes annulées avec filtre (non scoré).",
+    "body": {
+      "size": 3,
+      "query": { "bool": { "filter": [{ "term": { "order_status": "canceled" } }] } },
+      "_source": ["order_id", "order_status", "order_purchase_timestamp"]
+    }
+  },
+  {
+    "name": "9. Recherche par catégorie",
+    "description": "Commandes contenant la catégorie health_beauty.",
+    "body": {
+      "size": 3,
+      "query": { "term": { "product_categories": "health_beauty" } },
+      "_source": ["order_id", "product_categories", "total_order_value"]
+    }
+  },
+  {
+    "name": "10. Tri et pagination",
+    "description": "Top 5 commandes par valeur, à partir de la position 5.",
+    "body": {
+      "from": 5,
+      "size": 5,
+      "query": { "match_all": {} },
+      "sort": [
+        { "total_order_value": { "order": "desc" } },
+        { "order_id": { "order": "asc" } }
+      ],
+      "_source": ["order_id", "total_order_value", "customer_state"]
+    }
+  }
+]

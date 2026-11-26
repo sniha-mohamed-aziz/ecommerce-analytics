@@ -1,0 +1,178 @@
+[
+  {
+    "name": "1. Chiffre d'affaires par mois",
+    "description": "date_histogram mensuel sur la date d'achat avec sum du CA.",
+    "body": {
+      "size": 0,
+      "query": { "term": { "order_status": "delivered" } },
+      "aggs": {
+        "revenue_per_month": {
+          "date_histogram": { "field": "order_purchase_timestamp", "calendar_interval": "month" },
+          "aggs": {
+            "revenue": { "sum": { "field": "total_order_value" } },
+            "orders": { "value_count": { "field": "order_id" } }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "2. CA par catégorie (nested)",
+    "description": "Aggregation nested sur products.product_category.",
+    "body": {
+      "size": 0,
+      "aggs": {
+        "categories": {
+          "nested": { "path": "products" },
+          "aggs": {
+            "by_category": {
+              "terms": { "field": "products.product_category", "size": 10 },
+              "aggs": { "revenue": { "sum": { "field": "products.price" } } }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "3. Commandes par région",
+    "description": "Terms aggregation sur l'état brésilien du client.",
+    "body": {
+      "size": 0,
+      "aggs": {
+        "orders_by_state": {
+          "terms": { "field": "customer_location.state", "size": 27 },
+          "aggs": { "revenue": { "sum": { "field": "total_order_value" } } }
+        }
+      }
+    }
+  },
+  {
+    "name": "4. Average order value et cardinalité",
+    "description": "avg, min, max et cardinality sur les clients.",
+    "body": {
+      "size": 0,
+      "aggs": {
+        "avg_order_value": { "avg": { "field": "total_order_value" } },
+        "min_order_value": { "min": { "field": "total_order_value" } },
+        "max_order_value": { "max": { "field": "total_order_value" } },
+        "unique_customers": { "cardinality": { "field": "customer_unique_id" } }
+      }
+    }
+  },
+  {
+    "name": "5. Min et max des dates",
+    "description": "Première et dernière commande de la période.",
+    "body": {
+      "size": 0,
+      "aggs": {
+        "first_order": { "min": { "field": "order_purchase_timestamp" } },
+        "last_order": { "max": { "field": "order_purchase_timestamp" } },
+        "total_revenue": { "sum": { "field": "total_order_value" } }
+      }
+    }
+  },
+  {
+    "name": "6. Top produits",
+    "description": "Produits les plus vendus avec somme des prix (nested).",
+    "body": {
+      "size": 0,
+      "aggs": {
+        "top_products": {
+          "nested": { "path": "products" },
+          "aggs": {
+            "by_product": {
+              "terms": { "field": "products.product_id", "size": 10 },
+              "aggs": { "revenue": { "sum": { "field": "products.price" } } }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "7. Top vendeurs avec reverse_nested",
+    "description": "Vendeurs les plus performants, CA calculé au niveau de la commande.",
+    "body": {
+      "size": 0,
+      "aggs": {
+        "top_sellers": {
+          "nested": { "path": "sellers" },
+          "aggs": {
+            "by_seller": {
+              "terms": { "field": "sellers.seller_id", "size": 10 },
+              "aggs": {
+                "orders": { "reverse_nested": {} },
+                "revenue": {
+                  "reverse_nested": {},
+                  "aggs": { "total": { "sum": { "field": "total_order_value" } } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "8. Distribution des paiements",
+    "description": "Nested aggregation sur payment_information.payment_type.",
+    "body": {
+      "size": 0,
+      "aggs": {
+        "payments": {
+          "nested": { "path": "payment_information" },
+          "aggs": {
+            "by_type": {
+              "terms": { "field": "payment_information.payment_type", "size": 10 },
+              "aggs": { "total_paid": { "sum": { "field": "payment_information.payment_value" } } }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "9. Analyse des délais de livraison",
+    "description": "Range buckets sur delivery_delay_days + moyenne mensuelle.",
+    "body": {
+      "size": 0,
+      "query": { "exists": { "field": "delivery_delay_days" } },
+      "aggs": {
+        "delay_buckets": {
+          "range": {
+            "field": "delivery_delay_days",
+            "ranges": [
+              { "to": 0, "key": "early" },
+              { "from": 0, "to": 1, "key": "on_time" },
+              { "from": 1, "to": 8, "key": "1-7_days_late" },
+              { "from": 8, "key": "8+_days_late" }
+            ]
+          },
+          "aggs": { "avg_revenue": { "avg": { "field": "total_order_value" } } }
+        },
+        "monthly_delay": {
+          "date_histogram": { "field": "order_purchase_timestamp", "calendar_interval": "month" },
+          "aggs": { "avg_delay": { "avg": { "field": "delivery_delay_days" } } }
+        }
+      }
+    }
+  },
+  {
+    "name": "10. Analyse des avis clients",
+    "description": "Distribution des scores, panier moyen et CA par note.",
+    "body": {
+      "size": 0,
+      "query": { "exists": { "field": "review_score" } },
+      "aggs": {
+        "scores": {
+          "terms": { "field": "review_score", "size": 5 },
+          "aggs": {
+            "avg_order_value": { "avg": { "field": "total_order_value" } },
+            "revenue": { "sum": { "field": "total_order_value" } }
+          }
+        }
+      }
+    }
+  }
+]

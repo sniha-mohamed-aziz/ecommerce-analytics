@@ -1,0 +1,6 @@
+pandas>=2.0,<3.0
+pymongo>=4.6,<5.0
+elasticsearch>=8.13,<8.14
+python-dotenv>=1.0,<2.0
+requests>=2.31,<3.0
+pytest>=8.0,<9.0
